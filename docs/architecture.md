@@ -1,5 +1,5 @@
 ## Résumé
-Rédaction de `docs/architecture.md` : rôle du frontend, du backend et de la base MySQL,
+Rédaction de `docs/architecture.md` : rôle du frontend(HTML,CSS,JS), du backend(Nodejs) et de la base MySQL,
 schéma d'ensemble, flux d'inscription / connexion / profil, contrat de l'API, sécurité.
 
 ## Comment vérifier

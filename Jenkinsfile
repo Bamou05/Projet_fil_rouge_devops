@@ -68,9 +68,7 @@ pipeline {
 stage('4 - Tests Backend') {
     steps {
         dir('backend') {
-            bat '''
-                powershell -NoProfile -Command "$p = Get-Content package.json -Raw | ConvertFrom-Json; if ($p.scripts.test) { npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } else { Write-Host 'Aucun script de test defini. Etape ignoree.'; exit 0 }"
-            '''
+            bat 'npm run test --if-present'
         }
     }
 }
@@ -78,13 +76,10 @@ stage('4 - Tests Backend') {
 stage('5 - Build Backend') {
     steps {
         dir('backend') {
-            bat '''
-                powershell -NoProfile -Command "$p = Get-Content package.json -Raw | ConvertFrom-Json; if ($p.scripts.build) { npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } else { Write-Host 'Aucun script build defini. Etape ignoree.'; exit 0 }"
-            '''
+            bat 'npm run build --if-present'
         }
     }
 }
-
 
         stage('6 - Verification Frontend') {
             steps {

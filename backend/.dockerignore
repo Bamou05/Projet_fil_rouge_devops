@@ -1,0 +1,17 @@
+# Dépendances : elles sont réinstallées dans l'image
+node_modules
+
+# Secrets et configuration locale
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Fichiers inutiles à l'exécution
+.git
+.gitignore
+.dockerignore
+Dockerfile
+README.md

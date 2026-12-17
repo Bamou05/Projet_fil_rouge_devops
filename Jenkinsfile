@@ -22,22 +22,18 @@ pipeline {
                         echo ERREUR : dossier backend absent
                         exit /b 1
                     )
-
                     if not exist frontend (
                         echo ERREUR : dossier frontend absent
                         exit /b 1
                     )
-
                     if not exist database (
                         echo ERREUR : dossier database absent
                         exit /b 1
                     )
-
                     if not exist docs (
                         echo ERREUR : dossier docs absent
                         exit /b 1
                     )
-
                     echo Structure du projet valide.
                 '''
             }
@@ -48,38 +44,35 @@ pipeline {
                 dir('backend') {
                     bat '''
                         if not exist package.json (
-                            echo ERREUR : package.json absent du backend
+                            echo ERREUR : package.json absent
                             exit /b 1
                         )
-
                         if exist package-lock.json (
                             call npm ci
                         ) else (
                             call npm install
                         )
-
                         if errorlevel 1 exit /b 1
                     '''
                 }
             }
         }
 
-        
-stage('4 - Tests Backend') {
-    steps {
-        dir('backend') {
-            bat 'npm run test --if-present'
+        stage('4 - Tests Backend') {
+            steps {
+                dir('backend') {
+                    bat 'npm run test --if-present'
+                }
+            }
         }
-    }
-}
 
-stage('5 - Build Backend') {
-    steps {
-        dir('backend') {
-            bat 'npm run build --if-present'
+        stage('5 - Build Backend') {
+            steps {
+                dir('backend') {
+                    bat 'npm run build --if-present'
+                }
+            }
         }
-    }
-}
 
         stage('6 - Verification Frontend') {
             steps {
@@ -88,8 +81,7 @@ stage('5 - Build Backend') {
                         echo ERREUR : frontend\\index.html absent
                         exit /b 1
                     )
-
-                    echo Fichier principal du frontend present.
+                    echo Frontend present.
                 '''
             }
         }
@@ -101,20 +93,44 @@ stage('5 - Build Backend') {
                         echo ERREUR : schema.sql absent
                         exit /b 1
                     )
-
                     echo Schema SQL present.
                 '''
+            }
+        }
+
+        stage('8 - Verification Docker Compose') {
+            steps {
+                bat 'docker --version'
+                bat 'docker compose version'
+            }
+        }
+
+        stage('9 - Construction des images Docker') {
+            steps {
+                bat 'docker compose build'
+            }
+        }
+
+        stage('10 - Demarrage des services') {
+            steps {
+                bat 'docker compose up -d'
+            }
+        }
+
+        stage('11 - Verification des conteneurs') {
+            steps {
+                bat 'docker compose ps'
             }
         }
     }
 
     post {
         success {
-            echo 'PIPELINE REUSSI : verification du projet terminee.'
+            echo 'PIPELINE REUSSI : projet et conteneurs verifies.'
         }
 
         failure {
-            echo 'PIPELINE ECHOUE : consulter les logs pour identifier le probleme.'
+            echo 'PIPELINE ECHOUE : consulter les logs.'
         }
 
         always {

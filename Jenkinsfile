@@ -64,39 +64,27 @@ pipeline {
             }
         }
 
-        stage('4 - Tests Backend') {
-            steps {
-                dir('backend') {
-                    bat '''
-                        node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.test ? 0 : 1)"
-
-                        if errorlevel 1 (
-                            echo Aucun script de test defini. Etape ignoree.
-                        ) else (
-                            call npm test
-                            if errorlevel 1 exit /b 1
-                        )
-                    '''
-                }
-            }
+        
+stage('4 - Tests Backend') {
+    steps {
+        dir('backend') {
+            bat '''
+                powershell -NoProfile -Command "$p = Get-Content package.json -Raw | ConvertFrom-Json; if ($p.scripts.test) { npm test; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } else { Write-Host 'Aucun script de test defini. Etape ignoree.'; exit 0 }"
+            '''
         }
+    }
+}
 
-        stage('5 - Build Backend') {
-            steps {
-                dir('backend') {
-                    bat '''
-                        node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"
-
-                        if errorlevel 1 (
-                            echo Aucun script build defini. Etape ignoree.
-                        ) else (
-                            call npm run build
-                            if errorlevel 1 exit /b 1
-                        )
-                    '''
-                }
-            }
+stage('5 - Build Backend') {
+    steps {
+        dir('backend') {
+            bat '''
+                powershell -NoProfile -Command "$p = Get-Content package.json -Raw | ConvertFrom-Json; if ($p.scripts.build) { npm run build; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } } else { Write-Host 'Aucun script build defini. Etape ignoree.'; exit 0 }"
+            '''
         }
+    }
+}
+
 
         stage('6 - Verification Frontend') {
             steps {

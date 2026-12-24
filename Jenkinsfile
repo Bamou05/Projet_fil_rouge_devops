@@ -1,6 +1,9 @@
 
 pipeline {
     agent any
+    environment {
+        COMPOSE_ENV_FILES = credentials('fil-rouge-env')
+    }
 
     options {
         timestamps()

@@ -55,7 +55,8 @@ app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
     res.json({ status: 'ok', database: 'up' });
-  } catch {
+  } catch (err) {
+    console.error('Healthcheck :', err.code, err.message);
     res.status(500).json({ status: 'error', database: 'down' });
   }
 });

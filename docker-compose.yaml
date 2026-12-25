@@ -22,6 +22,7 @@ services:
   # ---------- API ----------
   backend:
     build: ./backend
+    image: ${DOCKERHUB_USER:-local}/filrouge-backend:${IMAGE_TAG:-dev}
     restart: unless-stopped
     environment:
       PORT: 3000
@@ -44,6 +45,7 @@ services:
   # ---------- Interface web ----------
   frontend:
     build: ./frontend
+    image: ${DOCKERHUB_USER:-local}/filrouge-frontend:${IMAGE_TAG:-dev}
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-8080}:80"

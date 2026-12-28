@@ -18,7 +18,15 @@ pipeline {
             }
         }
 
-        stage('2 - Verification de la structure') {
+        stage('2 - Preparation de la configuration') {
+            steps {
+                bat 'docker --version'
+                bat 'docker compose version'
+                bat 'docker compose config --quiet'
+                echo 'Configuration Compose valide.'
+            }
+        }
+        stage('3 - Verification de la structure') {
             steps {
                 bat '''
                     if not exist backend (
@@ -42,7 +50,7 @@ pipeline {
             }
         }
 
-        stage('3 - Installation Backend') {
+        stage('4 - Installation Backend') {
             steps {
                 dir('backend') {
                     bat '''
@@ -61,7 +69,7 @@ pipeline {
             }
         }
 
-        stage('4 - Tests Backend') {
+        stage('5 - Tests Backend') {
             steps {
                 dir('backend') {
                     bat 'npm run test --if-present'
@@ -69,7 +77,7 @@ pipeline {
             }
         }
 
-        stage('5 - Build Backend') {
+        stage('6 - Build Backend') {
             steps {
                 dir('backend') {
                     bat 'npm run build --if-present'
@@ -77,7 +85,7 @@ pipeline {
             }
         }
 
-        stage('6 - Verification Frontend') {
+        stage('7 - Verification Frontend') {
             steps {
                 bat '''
                     if not exist frontend\\index.html (
@@ -89,7 +97,7 @@ pipeline {
             }
         }
 
-        stage('7 - Verification Base de donnees') {
+        stage('8 - Verification Base de donnees') {
             steps {
                 bat '''
                     if not exist database\\schema.sql (
@@ -101,12 +109,6 @@ pipeline {
             }
         }
 
-        stage('8 - Verification Docker Compose') {
-            steps {
-                bat 'docker --version'
-                bat 'docker compose version'
-            }
-        }
 
         stage('9 - Construction des images Docker') {
             steps {

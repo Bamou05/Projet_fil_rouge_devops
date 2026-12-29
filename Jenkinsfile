@@ -120,14 +120,9 @@ pipeline {
             }
         }
 
-        stage('10 - Demarrage des services') {
+        stage('10 - Deploy') {
             steps {
-                bat 'docker compose up -d'
-            }
-        }
-
-        stage('11 - Verification des conteneurs') {
-            steps {
+                bat 'docker compose up -d --wait --wait-timeout 120'
                 bat 'docker compose ps'
             }
         }

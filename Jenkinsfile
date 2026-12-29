@@ -1,8 +1,11 @@
 
 pipeline {
     agent any
+
     environment {
         COMPOSE_ENV_FILES = credentials('fil-rouge-env')
+        DOCKERHUB_USER = 'adama432'
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
     }
 
     options {
@@ -112,7 +115,8 @@ pipeline {
 
         stage('9 - Construction des images Docker') {
             steps {
-                bat 'docker compose build'
+                bat 'docker compose build backend frontend'
+                bat 'docker images'
             }
         }
 

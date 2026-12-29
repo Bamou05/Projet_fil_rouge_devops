@@ -127,11 +127,21 @@ pipeline {
             }
         }
         stage('11 - Smoke test') {
-    steps {
-        bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/'
-        bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health'
-    }
-}
+            steps {
+                bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/'
+                bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health'
+            }
+        }
+        stage(' 12 - Push Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DH_USER',
+                        passwordVariable: 'DH_TOKEN')]) {
+                    bat '@echo %DH_TOKEN%| docker login -u "%DH_USER%" --password-stdin'
+                    bat 'docker compose push backend frontend'
+                }
+            }
+        }
     }
 
     post {

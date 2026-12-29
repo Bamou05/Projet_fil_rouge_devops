@@ -126,6 +126,12 @@ pipeline {
                 bat 'docker compose ps'
             }
         }
+        stage('11 - Smoke test') {
+    steps {
+        bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/'
+        bat 'curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health'
+    }
+}
     }
 
     post {
